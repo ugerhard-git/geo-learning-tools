@@ -33,6 +33,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # TEMPORARY: reports the image's digest, to pin it. Removed before merging.
+  image-digest:
+    name: Report the image digest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - run: |
+          docker pull -q mcr.microsoft.com/playwright:v1.65.2-noble > /dev/null
+          d=$(docker inspect --format '{{index .RepoDigests 0}}' mcr.microsoft.com/playwright:v1.65.2-noble)
+          echo "::notice title=Image digest::$d"
+
   check:
     name: Lint, build and test
     runs-on: ubuntu-24.04
@@ -50,7 +62,7 @@ jobs:
     # version in the tag and the image's digest after it (docker pull the
     # tag, then docker inspect it for its RepoDigests).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
